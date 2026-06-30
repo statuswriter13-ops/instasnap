@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaSnap - Instagram Reel & Video Downloader (Bulk & Profile Support)</title>
+    <meta name="description" content="Download Instagram Reels and Videos individually, in bulk, or by profile username. High quality MP4 downloader with ZIP export feature.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+        <div class="globe globe-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fa-brands fa-instagram"></i>
+                </div>
+                <div class="logo-text">
+                    <span class="brand-name">InstaSnap</span>
+                    <span class="badge">Bulk & Profile Pro</span>
+                </div>
+            </div>
+            <p class="tagline">Download Instagram Reels & Videos instantly in HD quality. Single links, Bulk links, or Profile Reels!</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tab-wrapper">
+            <button class="tab-btn active" id="tab-single" onclick="switchTab('single')">
+                <i class="fa-solid fa-link"></i> Single Reel
+            </button>
+            <button class="tab-btn" id="tab-bulk" onclick="switchTab('bulk')">
+                <i class="fa-solid fa-layer-group"></i> Bulk Links
+            </button>
+            <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">
+                <i class="fa-solid fa-user-check"></i> By Profile ID <span class="tab-badge">NEW</span>
+            </button>
+        </div>
+
+        <!-- Main Card Container -->
+        <main class="main-card">
+            <!-- Single Link Form -->
+            <div id="section-single" class="downloader-section active">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-link input-icon"></i>
+                        <input type="text" id="single-url" placeholder="Paste Instagram Reel or Video URL (e.g. https://www.instagram.com/reel/...)" autocomplete="off">
+                        <button class="clear-btn" onclick="clearInput('single-url')" title="Clear"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <button class="btn btn-primary" id="btn-fetch-single" onclick="processSingle()">
+                        <i class="fa-solid fa-bolt"></i> Fetch Video
+                    </button>
+                </div>
+                <div class="quick-paste-tip">
+                    <i class="fa-solid fa-lightbulb"></i> Tip: Make sure the Instagram reel is from a public account.
+                </div>
+            </div>
+
+            <!-- Bulk Links Form -->
+            <div id="section-bulk" class="downloader-section">
+                <div class="bulk-input-wrapper">
+                    <div class="textarea-header">
+                        <label for="bulk-urls"><i class="fa-solid fa-list-check"></i> Paste Multiple Reel Links (One per line):</label>
+                        <span class="link-count" id="link-count">0 links</span>
+                    </div>
+                    <textarea id="bulk-urls" placeholder="https://www.instagram.com/reel/Cxxxx1/&#10;https://www.instagram.com/reel/Cxxxx2/&#10;https://www.instagram.com/reel/Cxxxx3/" rows="6" oninput="updateLinkCount()"></textarea>
+                </div>
+                <div class="bulk-actions">
+                    <button class="btn btn-secondary" onclick="clearBulkTextarea()">
+                        <i class="fa-solid fa-trash-can"></i> Clear All
+                    </button>
+                    <button class="btn btn-primary" id="btn-fetch-bulk" onclick="processBulk()">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Process All Reels
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Username Form -->
+            <div id="section-profile" class="downloader-section">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-at input-icon"></i>
+                        <input type="text" id="profile-username" placeholder="Enter Instagram Username / ID (e.g. cristiano or @user)" autocomplete="off">
+                        <button class="clear-btn" onclick="clearInput('profile-username')" title="Clear"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <button class="btn btn-primary" id="btn-fetch-profile" onclick="processProfile()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Fetch All Reels
+                    </button>
+                </div>
+                <div class="quick-paste-tip">
+                    <i class="fa-solid fa-lightbulb"></i> Fetches recent reels from the public profile and lets you download them all in 1-click ZIP!
+                </div>
+            </div>
+
+            <!-- Loader Status -->
+            <div id="loader" class="loader-container" style="display: none;">
+                <div class="spinner"></div>
+                <div class="loader-text" id="loader-status">Fetching Reel data... Please wait</div>
+                <div class="progress-bar-container" id="progress-bar-wrap" style="display: none;">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- Error Notification -->
+            <div id="error-box" class="error-banner" style="display: none;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="error-message">Error message goes here</span>
+            </div>
+        </main>
+
+        <!-- Results Area -->
+        <section id="results-section" class="results-container" style="display: none;">
+            <div class="results-header" id="results-header">
+                <h3><i class="fa-solid fa-film"></i> Download Ready (<span id="results-count">0</span>)</h3>
+                <button class="btn btn-success" id="btn-download-zip" style="display: none;" onclick="downloadAllZip()">
+                    <i class="fa-solid fa-file-zipper"></i> Download All as ZIP (.zip)
+                </button>
+            </div>
+            <div class="reels-grid" id="reels-grid">
+                <!-- Dynamic Reel Cards Inserted Here -->
+            </div>
+        </section>
+
+        <!-- Features Showcase -->
+        <footer class="features-footer">
+            <div class="feature-item">
+                <i class="fa-solid fa-bolt-lightning"></i>
+                <div>
+                    <h4>Ultra Fast</h4>
+                    <p>Instant direct MP4 link generation</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-box-archive"></i>
+                <div>
+                    <h4>Bulk ZIP Export</h4>
+                    <p>Download multiple reels in 1-click ZIP</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-user-check"></i>
+                <div>
+                    <h4>Profile Extractor</h4>
+                    <p>Fetch reels directly by Instagram ID</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
